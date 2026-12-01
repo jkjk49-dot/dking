@@ -55,6 +55,8 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background
 @keyframes rtFlame{from{transform:translateY(0) scale(1)}to{transform:translateY(-2px) scale(1.18)}}
 @media(max-width:600px){.rt.rtp{font-size:13px;top:20px;left:10px}}
 @media(prefers-reduced-motion:reduce){.rt.rtp,.rtp span,.rtp .fl{animation:none}}
+.card.flash{animation:flashGlow .9s ease-in-out 4}
+@keyframes flashGlow{0%,100%{box-shadow:0 4px 18px #1a14000d}50%{box-shadow:0 0 0 4px #f5c518,0 0 28px #f5c518aa}}
 .card.hr{border-color:#e8212f;box-shadow:0 4px 20px #e8212f40}
 .rt{font-style:normal;font-size:11px;font-weight:900;letter-spacing:.6px;color:#fff;background:linear-gradient(135deg,#ff2d1a,#ff6a00);padding:3px 10px;border-radius:99px;box-shadow:0 2px 8px #ff4d0066;animation:pulse 1.8s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.rt{animation:none}}
@@ -235,7 +237,7 @@ function renderGrid(){
   $("#msg").style.display=list.length?"none":"block"; $("#msg").textContent=cat===PROMO_TAB?"Tiada promo buat masa ini.":"Tiada produk buat masa ini.";
   $("#grid").innerHTML=list.map(p=>{
     const out=p.stok_qty<=0, n=cart[p.id]||0, promo=p.harga_asal>p.harga, pct=promo?Math.round((1-p.harga/p.harga_asal)*100):0, num=money(p.harga).slice(CONFIG.CURRENCY.length+1);
-    return `<div class="card${p.harga_runtuh&&!out?" hr":""}">
+    return `<div class="card${p.harga_runtuh&&!out?" hr":""}" data-id="${esc(p.id)}">
       <div class="pic">${!out&&p.harga_runtuh?`<em class="rt rtp"><i class="fl">🔥</i><span>HARGA RUNTUH</span></em>`:""}${p.gambar?`<img src="${esc(p.gambar)}" alt="${esc(p.nama)}" loading="lazy" decoding="async" onerror="this.parentNode.textContent='${esc(p.emoji)}'">`:esc(p.emoji)}</div>
       <div class="body">
         <div class="chips">${out?`<span class="badge out">Habis stok</span>`:""}${!out&&promo?`<em class="sv">✦ JIMAT ${pct}%</em>`:""}${!out&&p.stok_qty<=5?`<span class="badge">Tinggal ${p.stok_qty}</span>`:""}</div>
@@ -298,11 +300,19 @@ $("#ov").onclick=e=>{if(e.target.id==="ov")$("#ov").classList.remove("show")};
 $("#clear").onclick=()=>{cart={};save();renderGrid();renderBar();renderCart();$("#ov").classList.remove("show")};
 
 try{const c=JSON.parse(localStorage.getItem("dking_products")||"null");if(c&&c.length){products=c;renderTabs();renderGrid();renderBar()}}catch(e){}
+/* Link terus ke produk: dking.my/?p=<id produk> */
+function gotoShared(){
+const q=new URLSearchParams(location.search).get("p"); if(!q) return;
+const p=products.find(x=>x.id===q); if(!p) return;
+cat=p.kategori; renderTabs(); renderGrid();
+setTimeout(()=>{const el=document.querySelector('.card[data-id="'+q.replace(/"/g,"")+'"]'); if(!el) return;
+el.scrollIntoView({behavior:"smooth",block:"center"}); el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),4500)},150);
+}
 load().then(()=>{
   if(window.__db){try{localStorage.setItem("dking_products",JSON.stringify(products))}catch(e){}}
   Object.keys(cart).forEach(id=>{if(!products.find(p=>p.id===id))delete cart[id]});
   renderTabs();renderGrid();renderBar();
-});
+}).then(gotoShared);
 </script>
 </body>
 </html>
