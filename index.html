@@ -136,7 +136,7 @@ footer{background:#0a0a0a;color:#bdb394;text-align:center;font-size:12.5px;paddi
 <div class="ov" id="ov"><div class="panel">
   <h2>Cart anda <button class="x" id="close" aria-label="Tutup">×</button></h2>
   <div id="lines"></div>
-  <div><label for="zone">Kawasan penghantaran</label><select id="zone"><option value="5">KL / Selangor – RM5</option><option value="15">Luar KL / Selangor – RM15</option></select></div>
+  <div><label for="zone">Kawasan penghantaran</label><select id="zone"><option value="0" data-asal="15">KL / Selangor – FREE (asal RM15)</option><option value="0" data-asal="25">Luar KL / Selangor – FREE (asal RM25)</option></select></div>
   <div class="sub"><span>Subtotal</span><span id="sub"></span></div>
   <div class="sub"><span>Penghantaran</span><span id="ship"></span></div>
   <div class="tot"><span>Jumlah</span><span id="total"></span></div>
@@ -176,13 +176,17 @@ function norm(o,i){
     unit:o.unit||"",penerangan:o.penerangan||"",stok:(o.stok||"ada").toLowerCase(),emoji:o.emoji||"🍈",gambar:o.gambar||""};
 }
 /* Delivery fee: dibaca dari Supabase (jadual settings), diedit di admin. Fallback RM5 / RM15 */
+function feeLabel(v,a){const f=v>0?CONFIG.CURRENCY+(Math.round(v*100)/100):"FREE"; return f+(a>v?" (asal "+CONFIG.CURRENCY+(Math.round(a*100)/100)+")":"")}
 function applyFees(rows){
 const m={};(rows||[]).forEach(r=>{m[r.key]=Number(r.value)});
 const z=$("#zone"); if(!z) return;
 [["delivery_klsel","KL / Selangor",0],["delivery_luar","Luar KL / Selangor",1]].forEach(([key,label,i])=>{
-const v=m[key]; if(Number.isFinite(v)&&v>=0&&z.options[i]){z.options[i].value=String(v);z.options[i].text=label+" – "+CONFIG.CURRENCY+(Math.round(v*100)/100)}
+const v=m[key], a=m[key+"_asal"]||0; const o=z.options[i];
+if(Number.isFinite(v)&&v>=0&&o){o.value=String(v);o.dataset.asal=String(a);o.text=label+" – "+feeLabel(v,a)}
 });
 }
+function shipHTML(){const o=$("#zone").options[$("#zone").selectedIndex],f=ship(),a=Number(o.dataset.asal)||0;const fee=f>0?money(f):"FREE";return a>f?'<s style="opacity:.65">'+money(a)+'</s> <b style="color:#1f9d55">'+fee+'</b>':fee}
+function shipTxt(){const o=$("#zone").options[$("#zone").selectedIndex];return feeLabel(ship(),Number(o.dataset.asal)||0)}
 async function loadFees(u,k){
 try{
 const r=await fetch(u.replace(/\/$/,"")+"/rest/v1/settings?select=key,value",{cache:"no-store",headers:{apikey:k,Authorization:"Bearer "+k,"Accept-Profile":"dking_shop"}});
@@ -252,7 +256,7 @@ function message(){
   const it=items(), {t}=totals();
   const L=["Hi Dking, saya nak order:",""];
   it.forEach(x=>L.push(`• ${x.p.nama} x${x.q} (${x.p.unit}) – ${money(x.q*x.p.harga)}`));
-  L.push("","Subtotal: "+money(t),"Penghantaran ("+zoneName().split(" – ")[0]+"): "+money(ship()),"Jumlah: "+money(t+ship()));
+  L.push("","Subtotal: "+money(t),"Penghantaran ("+zoneName().split(" – ")[0]+"): "+shipTxt(),"Jumlah: "+money(t+ship()));
   const nm=$("#nm").value.trim(),ph=$("#ph").value.trim(),ad=$("#ad").value.trim();
   L.push("");
   if(nm)L.push("Nama: "+nm); if(ph)L.push("Tel: "+ph); if(ad)L.push("Alamat: "+ad);
@@ -264,12 +268,12 @@ function renderCart(){
   $("#lines").innerHTML=it.length?it.map(x=>`<div class="row"><div class="n">${esc(x.p.nama)}<small>${money(x.p.harga)} / ${esc(x.p.unit)}</small></div>
     <div class="qty"><button data-m="${esc(x.p.id)}">−</button><span>${x.q}</span><button data-p="${esc(x.p.id)}">+</button></div>
     <b style="width:70px;text-align:right;font-size:14px">${money(x.q*x.p.harga)}</b></div>`).join(""):`<div class="empty">Cart kosong</div>`;
-  $("#sub").textContent=money(totals().t);$("#ship").textContent=money(ship());$("#total").textContent=money(totals().t+ship());
+  $("#sub").textContent=money(totals().t);$("#ship").innerHTML=shipHTML();$("#total").textContent=money(totals().t+ship());
   bind(); updWA();
 }
 function updWA(){
   const ok=items().length>0&&$("#nm").value.trim()&&$("#ad").value.trim(), a=$("#wa");
-  $("#sub").textContent=money(totals().t);$("#ship").textContent=money(ship());$("#total").textContent=money(totals().t+ship());
+  $("#sub").textContent=money(totals().t);$("#ship").innerHTML=shipHTML();$("#total").textContent=money(totals().t+ship());
   a.classList.toggle("dis",!ok);
   a.href=ok?`https://wa.me/${CONFIG.WHATSAPP}?text=${encodeURIComponent(message())}`:"#";
 }
