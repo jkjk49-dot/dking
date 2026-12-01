@@ -59,7 +59,7 @@ label{font-size:11px;font-weight:600;color:var(--mut);display:block;margin-botto
 <div id="app" class="hide">
   <div class="top"><h1>Urus Produk</h1><button id="out" class="mini">Log keluar</button></div>
   <div class="msg">Semua perubahan disimpan terus dan customer nampak serta-merta. Tekan kotak gambar untuk upload.</div>
-  <div class="fee"><b>Delivery fee (RM)</b><div class="fr"><div><label for="f-klsel">KL / Selangor</label><input id="f-klsel" inputmode="decimal"></div><div><label for="f-luar">Luar KL / Selangor</label><input id="f-luar" inputmode="decimal"></div><span class="st" id="f-st"></span></div></div>
+  <div class="fee"><b>Delivery fee (RM)</b><div class="fr"><div><label for="f-klsel">KL / Selangor: bayaran (0 = FREE)</label><input id="f-klsel" inputmode="decimal"></div><div><label for="f-klsel-asal">KL / Selangor: harga asal (slash)</label><input id="f-klsel-asal" inputmode="decimal" placeholder="kosong = tiada slash"></div><div><label for="f-luar">Luar KL / Selangor: bayaran (0 = FREE)</label><input id="f-luar" inputmode="decimal"></div><div><label for="f-luar-asal">Luar KL / Selangor: harga asal (slash)</label><input id="f-luar-asal" inputmode="decimal" placeholder="kosong = tiada slash"></div><span class="st" id="f-st"></span></div></div>
 <div class="tools"><input id="q" type="search" placeholder="Cari produk..."><span class="cnt" id="cnt"></span></div>
   <div class="hd"><span>Gambar</span><span>Nama</span><span>Harga asal</span><span>Harga jual</span><span>Unit</span><span>Kategori</span><span>Stok</span><span></span></div>
   <div id="list"></div>
@@ -127,16 +127,18 @@ function filter(){
   $("#cnt").textContent=n+" produk";
 }
 /* Delivery fee: disimpan dalam jadual settings (dking_shop.settings), website baca terus */
+const FEES=[["f-klsel","delivery_klsel",5],["f-klsel-asal","delivery_klsel_asal",0],["f-luar","delivery_luar",15],["f-luar-asal","delivery_luar_asal",0]];
 async function loadFees(){
 const st=$("#f-st");
 const {data,error}=await sb.from("settings").select("key,value");
 if(error){st.textContent="Jadual settings belum dibuat di Supabase. Jalankan SQL setup dulu.";st.className="st err";return}
 const m={}; data.forEach(r=>{m[r.key]=r.value});
-$("#f-klsel").value=m.delivery_klsel??5; $("#f-luar").value=m.delivery_luar??15;
+FEES.forEach(([id,key,def])=>{const v=m[key]??def; $("#"+id).value=(key.endsWith("_asal")&&!v)?"":v});
 }
-[["f-klsel","delivery_klsel"],["f-luar","delivery_luar"]].forEach(([id,key])=>{
+FEES.forEach(([id,key])=>{
 let t; $("#"+id).addEventListener("input",()=>{clearTimeout(t); t=setTimeout(async()=>{
-const st=$("#f-st"), v=parseFloat(String($("#"+id).value).replace(/[^\d.]/g,""));
+const st=$("#f-st"), raw=String($("#"+id).value).trim();
+const v=raw===""&&key.endsWith("_asal")?0:parseFloat(raw.replace(/[^\d.]/g,""));
 if(!Number.isFinite(v)){st.textContent="Masukkan nombor.";st.className="st err";return}
 st.textContent="Menyimpan..."; st.className="st";
 const {error}=await sb.from("settings").upsert({key,value:v,updated_at:new Date().toISOString()});
