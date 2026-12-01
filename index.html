@@ -46,6 +46,8 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background
 .pp b{position:relative;overflow:hidden;display:inline-flex;align-items:baseline;gap:3px;background:linear-gradient(135deg,#ff2d1a 0%,#ff6a00 55%,#ffb800 100%);color:#fff;border-radius:12px;padding:3px 14px 4px;font-family:"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;font-weight:900;font-size:24px;letter-spacing:.3px;text-shadow:0 2px 0 #b01600aa;box-shadow:0 4px 14px #ff4d0066,inset 0 0 0 2px #ffe27a;animation:pulse 1.8s ease-in-out infinite}
 .pp b i{font-style:normal;font-size:12px;font-weight:800}
 .pp b::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#ffffffaa,transparent);transform:skewX(-20deg);animation:shine 2.6s infinite}
+.rtp{position:absolute;top:8px;left:8px;z-index:2;font-size:12px;padding:5px 12px;font-family:system-ui,sans-serif;box-shadow:0 3px 10px #0006}
+@media(max-width:600px){.rtp{font-size:10px;padding:4px 9px;top:6px;left:6px}}
 .card.hr{border-color:#e8212f;box-shadow:0 4px 20px #e8212f40}
 .rt{font-style:normal;font-size:11px;font-weight:900;letter-spacing:.6px;color:#fff;background:linear-gradient(135deg,#ff2d1a,#ff6a00);padding:3px 10px;border-radius:99px;box-shadow:0 2px 8px #ff4d0066;animation:pulse 1.8s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.rt{animation:none}}
@@ -227,9 +229,9 @@ function renderGrid(){
   $("#grid").innerHTML=list.map(p=>{
     const out=p.stok_qty<=0, n=cart[p.id]||0, promo=p.harga_asal>p.harga, pct=promo?Math.round((1-p.harga/p.harga_asal)*100):0, num=money(p.harga).slice(CONFIG.CURRENCY.length+1);
     return `<div class="card${p.harga_runtuh&&!out?" hr":""}">
-      <div class="pic">${p.gambar?`<img src="${esc(p.gambar)}" alt="${esc(p.nama)}" loading="lazy" decoding="async" onerror="this.parentNode.textContent='${esc(p.emoji)}'">`:esc(p.emoji)}</div>
+      <div class="pic">${!out&&p.harga_runtuh?`<em class="rt rtp">🔥 HARGA RUNTUH</em>`:""}${p.gambar?`<img src="${esc(p.gambar)}" alt="${esc(p.nama)}" loading="lazy" decoding="async" onerror="this.parentNode.textContent='${esc(p.emoji)}'">`:esc(p.emoji)}</div>
       <div class="body">
-        <div class="chips">${!out&&p.harga_runtuh?`<em class="rt">🔥 HARGA RUNTUH</em>`:""}${out?`<span class="badge out">Habis stok</span>`:""}${!out&&promo?`<em class="sv">✦ JIMAT ${pct}%</em>`:""}${!out&&p.stok_qty<=5?`<span class="badge">Tinggal ${p.stok_qty}</span>`:""}</div>
+        <div class="chips">${out?`<span class="badge out">Habis stok</span>`:""}${!out&&promo?`<em class="sv">✦ JIMAT ${pct}%</em>`:""}${!out&&p.stok_qty<=5?`<span class="badge">Tinggal ${p.stok_qty}</span>`:""}</div>
         <h3>${esc(p.nama)}</h3>
         <div class="price">${p.harga_asal>p.harga?`<span class="pp"><s>${money(p.harga_asal)}</s><b><i>${CONFIG.CURRENCY}</i>${num}</b></span>`:`<span>${money(p.harga)}</span>`}<small>${esc(p.unit)}</small></div>
         ${out?`<button class="add" disabled>Habis</button>`:
