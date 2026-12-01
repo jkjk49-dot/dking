@@ -46,8 +46,15 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background
 .pp b{position:relative;overflow:hidden;display:inline-flex;align-items:baseline;gap:3px;background:linear-gradient(135deg,#ff2d1a 0%,#ff6a00 55%,#ffb800 100%);color:#fff;border-radius:12px;padding:3px 14px 4px;font-family:"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;font-weight:900;font-size:24px;letter-spacing:.3px;text-shadow:0 2px 0 #b01600aa;box-shadow:0 4px 14px #ff4d0066,inset 0 0 0 2px #ffe27a;animation:pulse 1.8s ease-in-out infinite}
 .pp b i{font-style:normal;font-size:12px;font-weight:800}
 .pp b::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#ffffffaa,transparent);transform:skewX(-20deg);animation:shine 2.6s infinite}
-.rtp{position:absolute;top:8px;left:8px;z-index:2;font-size:12px;padding:5px 12px;font-family:system-ui,sans-serif;box-shadow:0 3px 10px #0006}
-@media(max-width:600px){.rtp{font-size:10px;padding:4px 9px;top:6px;left:6px}}
+.rt.rtp{position:absolute;top:8px;left:8px;z-index:2;display:inline-flex;align-items:center;gap:5px;padding:0;border-radius:0;background:none;box-shadow:none;font-family:"Poppins","Arial Black",system-ui,sans-serif;font-style:italic;font-weight:900;font-size:19px;line-height:1;letter-spacing:.3px;transform-origin:left center;filter:drop-shadow(0 2px 0 #9b1000) drop-shadow(0 0 9px #ff3b1f) drop-shadow(0 3px 6px #000b);animation:rtBounce 1.6s ease-in-out infinite}
+.rtp span{background:linear-gradient(100deg,#fff 0%,#ffe14a 35%,#fff 50%,#ffd21f 65%,#fff 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:rtShine 2.2s linear infinite}
+.rtp .fl{font-style:normal;font-size:1.15em;animation:rtFlame .9s ease-in-out infinite alternate}
+.card.hr .pic::before{content:"";position:absolute;inset:0 0 auto 0;height:46%;background:linear-gradient(#0007,transparent);z-index:1;pointer-events:none}
+@keyframes rtBounce{0%,100%{transform:rotate(-4deg) scale(1)}50%{transform:rotate(-4deg) scale(1.08)}}
+@keyframes rtShine{0%{background-position:250% 0}100%{background-position:-150% 0}}
+@keyframes rtFlame{from{transform:translateY(0) scale(1)}to{transform:translateY(-2px) scale(1.18)}}
+@media(max-width:600px){.rt.rtp{font-size:13px;top:6px;left:6px}}
+@media(prefers-reduced-motion:reduce){.rt.rtp,.rtp span,.rtp .fl{animation:none}}
 .card.hr{border-color:#e8212f;box-shadow:0 4px 20px #e8212f40}
 .rt{font-style:normal;font-size:11px;font-weight:900;letter-spacing:.6px;color:#fff;background:linear-gradient(135deg,#ff2d1a,#ff6a00);padding:3px 10px;border-radius:99px;box-shadow:0 2px 8px #ff4d0066;animation:pulse 1.8s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.rt{animation:none}}
@@ -229,7 +236,7 @@ function renderGrid(){
   $("#grid").innerHTML=list.map(p=>{
     const out=p.stok_qty<=0, n=cart[p.id]||0, promo=p.harga_asal>p.harga, pct=promo?Math.round((1-p.harga/p.harga_asal)*100):0, num=money(p.harga).slice(CONFIG.CURRENCY.length+1);
     return `<div class="card${p.harga_runtuh&&!out?" hr":""}">
-      <div class="pic">${!out&&p.harga_runtuh?`<em class="rt rtp">🔥 HARGA RUNTUH</em>`:""}${p.gambar?`<img src="${esc(p.gambar)}" alt="${esc(p.nama)}" loading="lazy" decoding="async" onerror="this.parentNode.textContent='${esc(p.emoji)}'">`:esc(p.emoji)}</div>
+      <div class="pic">${!out&&p.harga_runtuh?`<em class="rt rtp"><i class="fl">🔥</i><span>HARGA RUNTUH</span></em>`:""}${p.gambar?`<img src="${esc(p.gambar)}" alt="${esc(p.nama)}" loading="lazy" decoding="async" onerror="this.parentNode.textContent='${esc(p.emoji)}'">`:esc(p.emoji)}</div>
       <div class="body">
         <div class="chips">${out?`<span class="badge out">Habis stok</span>`:""}${!out&&promo?`<em class="sv">✦ JIMAT ${pct}%</em>`:""}${!out&&p.stok_qty<=5?`<span class="badge">Tinggal ${p.stok_qty}</span>`:""}</div>
         <h3>${esc(p.nama)}</h3>
