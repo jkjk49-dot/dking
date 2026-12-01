@@ -33,6 +33,7 @@ label{font-size:11px;font-weight:600;color:var(--mut);display:block;margin-botto
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--gold);padding:10px 14px;box-shadow:0 -4px 14px #0002;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 .bar button{width:100%;max-width:1180px;display:block;margin:0 auto;padding:12px;font-size:16px}
 .fee{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}.fee b{font-size:14px;color:var(--g)}.fr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;align-items:end;max-width:520px}.fr .st{grid-column:1/-1}
+.card label.rt{display:flex!important;align-items:center;gap:5px;margin:4px 0 0;font-size:12px;color:var(--red);font-weight:700;white-space:nowrap;cursor:pointer}.rt input{width:auto;min-width:0;margin:0}
 .hide{display:none!important}
 @media(min-width:900px){
 .hd,.card{grid-template-columns:56px minmax(160px,3fr) 96px 96px 90px 130px 96px 120px;grid-template-areas:"th nama asal harga unit kat stok acts"}
@@ -113,7 +114,7 @@ function render(){
     <div class="c-asal"><label>Harga asal (RM)</label><input data-f="harga_asal" inputmode="decimal" value="${esc(p.harga_asal||"")}" placeholder="kosong = tiada promo"></div>
     <div class="c-harga"><label>Harga jual / promo (RM)</label><input data-f="harga" inputmode="decimal" value="${esc(p.harga)}"></div>
     <div class="c-unit"><label>Unit</label><input data-f="unit" value="${esc(p.unit)}" placeholder="kg / pek"></div>
-    <div class="c-kat"><label>Kategori</label><select data-f="kategori">${catOptions(p.kategori)}</select></div>
+    <div class="c-kat"><label>Kategori</label><select data-f="kategori">${catOptions(p.kategori)}</select><label class="rt"><input type="checkbox" data-f="harga_runtuh" ${p.harga_runtuh?"checked":""}> Harga Runtuh</label></div>
     <div class="c-stok"><label>Stok (0 = habis)</label><input data-f="stok_qty" type="number" min="0" step="1" inputmode="numeric" value="${esc(p.stok_qty??0)}"></div>
     <div class="c-acts"><span class="st" data-st></span>
       <span><button class="mini" data-act="up" ${i==0?"disabled":""}>↑</button> <button class="mini" data-act="dn" ${i==items.length-1?"disabled":""}>↓</button> <button class="mini del" data-act="del">✕</button></span>
@@ -159,7 +160,7 @@ const timers={};
 document.addEventListener("input",e=>{
   const t=e.target, card=t.closest(".card"); if(!card||!t.dataset.f) return;
   const id=card.dataset.id, p=find(id); if(!p) return;
-  let v=t.value;
+  let v=t.type==="checkbox"?t.checked:t.value;
   if(t.dataset.f==="kategori"&&v==="__new"){const n=(prompt("Nama kategori baru:")||"").trim(); if(!n){t.value=p.kategori;return} v=n; p.kategori=n; save(id,{kategori:n}); render(); return}
   if(t.dataset.f==="stok_qty"){v=Math.max(0,parseInt(v,10)||0); card.classList.toggle("out",v<=0)}
   if(t.dataset.f==="harga"||t.dataset.f==="harga_asal"){v=parseFloat(String(v).replace(/[^\d.]/g,""))||0; if(t.dataset.f==="harga_asal"&&!v) v=null}
